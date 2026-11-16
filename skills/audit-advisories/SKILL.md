@@ -1,6 +1,6 @@
 ---
 name: audit-advisories
-description: Version-aware vulnerability auditor. Detects the language runtimes (PHP, Node.js, Python, Ruby, Go, Java, .NET), frameworks (Laravel, Symfony, Django, Rails, Spring Boot, React, Angular, Next.js, Nuxt, WordPress...) and every locked dependency with its exact version, and checks them against a local text vulnerability database (OSV.dev, CISA KEV, NVD, endoflife.date) or live sources: known CVEs for that version, malicious packages, end-of-life status and recently exploited bugs of the stack. Read-only; nothing leaves the machine by default; with `--online` only package names and versions do.
+description: Version-aware vulnerability auditor. Detects the language runtimes (PHP, Node.js, Python, Ruby, Go, Java, .NET), frameworks (Laravel, Symfony, Django, Rails, Spring Boot, React, Angular, Next.js, Nuxt, WordPress...) and every locked dependency with its exact version, and checks them against a local text vulnerability database (OSV.dev, CISA KEV, NVD, endoflife.date) or live sources: known CVEs for that version, malicious packages, end-of-life status and recently exploited bugs of the stack. Read-only; nothing leaves the machine by default; with `--online` only package names and versions do. Use when the user asks whether the project's runtimes, frameworks or dependencies have known vulnerabilities, patches or end-of-life versions.
 ---
 
 # audit-advisories

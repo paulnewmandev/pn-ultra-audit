@@ -283,6 +283,10 @@ AUTORIZO una auditoría de solo lectura de mi servidor. Instala https://github.c
 <td width="50%" valign="top"><img src="docs/img/gal-hardcode.png" alt="Hardcode and TODOs" width="100%"><br><sub><b>Hardcode &amp; TODOs</b> - unfinished work, security TODOs, hardcoded URLs/IPs/paths/rates, with <code>todo-backlog.md</code></sub></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><img src="docs/img/gal-graph.png" alt="Relationship map" width="100%"><br><sub><b>Relationship map</b> - an interactive graph (offline, in the browser): folders, files and failure patterns linked together; click a node for its findings, group by folder or by risk type, filter by severity, export PNG/JSON</sub></td>
+<td width="50%" valign="top"><img src="docs/img/terminal-exposure.png" alt="External exposure check" width="100%"><br><sub><b>External exposure</b> (<code>--url --authorized</code>) - headers, TLS, cookies, CORS and publicly reachable <code>.env</code>/<code>.git</code>/backups, confirmed by content; nothing is exploited</sub></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><img src="docs/img/gal-plan.png" alt="Fix plan" width="100%"><br><sub><b>Fix plan</b> - ordered phases (contain &amp; rotate first), one group per root cause, with steps, verification and an AI prompt each</sub></td>
 <td width="50%" valign="top"><img src="docs/img/gal-coverage.png" alt="Coverage" width="100%"><br><sub><b>Coverage</b> - what was and was not examined</sub></td>
 </tr>
@@ -446,6 +450,7 @@ A label needs several independent signals (dependencies, folders, README, databa
 | **aitrace** | project finish: comments/docs that reveal AI authoring, **agent & spec files** (CLAUDE.md, AGENTS.md, `.cursor/`, `openspec/`...), git `Co-Authored-By` trailers, provenance metadata (C2PA, IPTC, Midjourney/SD, PDF producer), leftover truncation markers; tells you how to remove each and writes `cleanup-fixes.sh` (backups, safe by default). It never tries to defeat statistical watermarks |
 | **hardcode** | **unfinished work:** TODO/FIXME/HACK/XXX inside real comments (age from `git blame`), **security TODOs** (auth, validation, encryption, CSRF, rate limit postponed), "remove before prod" markers, unimplemented stubs, and a ready-to-paste `todo-backlog.md`; **hardcoded values:** environment URLs at call sites (localhost, staging), IPs as hosts, machine-specific home paths, personal emails, identity checks (`user.id == 1`), business rates inside functions - shown together with hardcoded credentials from the security scanner. Env-based defaults (`process.env.X || 'http://localhost'`) are not reported |
 | **advisories** | **version-aware vulnerabilities**: detects the language runtime (PHP, Node.js, Python, Ruby, Go, Java, .NET), the framework (Laravel, Symfony, Django, Rails, Spring Boot, React, Angular, Next.js, Nuxt, WordPress...) and every locked dependency with its exact version, and matches them against the vulnerability database: **known CVEs for that version**, **known malicious packages** (OpenSSF/OSV), **end-of-life** runtimes/frameworks, CVEs of the exact runtime version and **recent actively exploited bugs of your stack** (CISA KEV). Each finding carries the fixed version and the exact upgrade command |
+| **exposure** | What any visitor can already see on a site you are **authorised** to test (`--url ... --authorized`, ~40 read-only requests; skip with `--skip exposure`): HTTP->HTTPS and HSTS, certificate expiry, CSP/clickjacking/nosniff/referrer headers, version leaks, cookie flags, CORS reflection, publicly downloadable `.env` / `.git` / backups / `phpinfo` / `actuator/env` / private keys (each confirmed by content, so soft-404s are ignored and values are never copied), stack traces in error pages, TRACE, `security.txt`. **It is a posture check, not a penetration test**: nothing is exploited and no credentials are guessed; deeper testing needs a dedicated tool and written authorisation. `EXPO-*` rules |
 | **api contract** | OpenAPI / Swagger (JSON or YAML, `$ref` resolved) and Postman files, read from the repository instead of crawling a live API: operations without authentication (public login/health/webhooks excluded), privileged fields a client can set (mass assignment), API keys / tokens in the query string, plain-HTTP servers, Basic auth, unbounded lists, no rate-limit contract, hard-coded tokens in Postman collections (masked). Always on when a spec exists; `API-*` rules |
 | **vercel** | `vercel.json`, Next.js, crons without `CRON_SECRET`, API routes without auth, secret-looking `NEXT_PUBLIC_*`, CVE-2025-29927, headers, source maps; live site; project settings via the read-only API (`--vercel-project`) |
 | **servers** | `--ssh` on any VPS: **provider detection** (AWS, Azure, Google Cloud, DigitalOcean, Hostinger, Hetzner, Vultr, Linode, OVH, Oracle…) + OS/EOL/patches, `sshd`, users, firewall, kernel/sysctl, nginx, **Apache**, PHP, **Docker & containers**, **Kubernetes**, **Redis**, **Kafka/ZooKeeper**, MySQL/PostgreSQL/MongoDB/Elasticsearch/memcached/RabbitMQ, mail, cron, backups, certificates, disk - and a reviewable **`server-fixes.sh`** |
@@ -675,7 +680,7 @@ The **Executive report** view (and the PDF) opens with a cover, overall risk lev
 
 ```bash
 git clone https://github.com/paulnewmandev/pn-ultra-audit
-cd pn-ultra-audit && python3 audit.py --version        # 1.0.34
+cd pn-ultra-audit && python3 audit.py --version        # 1.0.35
 ./install.sh --link                                      # optional: put `pn-ultra-audit` on your PATH
 ```
 `pip install .` installs the CLI only (the AI-assistant skills/installers need the git clone). Runs on Linux, macOS, Windows, FreeBSD and other Unix systems (Python 3.9+, stdlib only; CI covers Ubuntu, macOS and Windows). Python 3.9+ (developed on 3.11, test suite also run on 3.12; 3.9 is covered by the CI matrix), standard library only. Optional tools are used if present: `git`, `ssh`/`sftp`, `psql`, `mysql`, `redis-cli`, `mongosh`, `sqlcmd`, `aws`, `semgrep`, `gitleaks`, Chrome/Chromium (PNG/PDF).
@@ -696,4 +701,4 @@ Built after studying open-source projects whose ideas informed the design (no co
 
 [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [CHANGELOG.md](CHANGELOG.md) · [GPL-3.0 License](LICENSE)
 
-<div align="center"><sub>110 rules · 108 remediation guides · 22 skills · 14 compliance frameworks · 7 AI assistants · v1.0.34</sub></div>
+<div align="center"><sub>110 rules · 108 remediation guides · 22 skills · 14 compliance frameworks · 7 AI assistants · v1.0.35</sub></div>

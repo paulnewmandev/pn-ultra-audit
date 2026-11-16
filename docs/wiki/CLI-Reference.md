@@ -11,10 +11,10 @@ usage: pn-ultra-audit [-h] [--out OUT] [--lang {auto,ar,en,es,fr,hi,it,ja,pt,zh}
                       [--no-docs] [--no-qa] [--domain DOMAIN] [--compliance LIST|all] [--evidence-pack DIR]
                       [--level {beginner,pro}] [--scaffold] [--write] [--update-db] [--db-eco LIST]
                       [--db-source LIST] [--db-status] [--online] [--offline] [--triage] [--show ID]
-                      [--kb QUERY] [--run DIR] [--mcp] [--verify-corpus] [--install-agent TOOL[,TOOL]]
-                      [--agent-scope {project,user}] [--agent-dir AGENT_DIR] [--force] [--ftp URL]
-                      [--ftp-pass-env FTP_PASS_ENV] [--ftp-allow-plain] [--sftp USER@HOST]
-                      [--git-host GIT_HOST] [--git URL] [--branch BRANCH] [--depth DEPTH]
+                      [--kb QUERY] [--run DIR] [--mcp] [--check-skills [DIR]] [--verify-corpus]
+                      [--install-agent TOOL[,TOOL]] [--agent-scope {project,user}] [--agent-dir AGENT_DIR]
+                      [--force] [--ftp URL] [--ftp-pass-env FTP_PASS_ENV] [--ftp-allow-plain]
+                      [--sftp USER@HOST] [--git-host GIT_HOST] [--git URL] [--branch BRANCH] [--depth DEPTH]
                       [--git-token-env VAR] [--history] [--history-commits HISTORY_COMMITS] [--export DIR]
                       [--pdf] [--db DB] [--db-sample] [--via-ssh] [--aws-rds] [--aws-profile AWS_PROFILE]
                       [--aws-region AWS_REGION] [--aws-db-id AWS_DB_ID] [--ssh USER@HOST[:PORT]]
@@ -29,7 +29,7 @@ usage: pn-ultra-audit [-h] [--out OUT] [--lang {auto,ar,en,es,fr,hi,it,ja,pt,zh}
                       [--color {auto,always,never}] [--verbose] [--quiet] [--version]
                       [path]
 
-PN-Ultra-Audit 1.0.34 - read-only audit of code, tests, docs, architecture, databases, servers and SEO/SEM.
+PN-Ultra-Audit 1.0.35 - read-only audit of code, tests, docs, architecture, databases, servers and SEO/SEM.
 
 positional arguments:
   path                  project directory (default .; omit when auditing only a remote server / URL)
@@ -56,7 +56,7 @@ options:
   --run-tests           EXECUTES the project's own test suite (runs target code)
   --test-timeout TEST_TIMEOUT
   --only ONLY           run only these auditors (comma list): security,quality,docs,tests,qa,seo,repo,malwar
-                        e,hardcode,advisories,aitrace,vercel,pwa,web3,db,domain
+                        e,hardcode,advisories,aitrace,vercel,pwa,web3,db,exposure,domain
   --skip SKIP           skip these auditors (comma list)
   --plan                detect the project type, print which auditors would run, and exit
   --list-auditors       list the auditors and exit
@@ -118,6 +118,9 @@ Fix retrieval (offline; token-saving for humans and AI assistants):
   --run DIR             run dir / audit-output dir / project dir to read for --show and --mcp (default:
                         ./audit-output)
   --mcp                 serve results to AI assistants over MCP (stdio, read-only)
+  --check-skills [DIR]  score AI-assistant skills (SKILL.md folders) out of 100: front matter, size,
+                        structure, every audit.py flag they mention exists, no secrets/personal paths, no
+                        overlapping descriptions (default DIR: this suite's skills/; exit 1 if any fails)
   --verify-corpus       prove every tested vulnerable->fixed pair (rule fires, then stays silent)
 
 AI coding assistants (install the skills / rules / commands):

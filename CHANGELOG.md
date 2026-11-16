@@ -3,6 +3,19 @@
 All notable changes to **PN-Ultra-Audit** are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · versioning: [SemVer](https://semver.org/).
 Every request for changes is released as a new patch version and listed below (newest first).
 
+## [1.0.35] - 2026-11-16
+
+Ideas from reviewing three more open-source projects (OsintHunter, NVIDIA SkillEvaluator and a request for a graph view); nothing was copied.
+
+### Added
+- **Relationship map** (new dashboard view, sidebar "Relationship map"): an interactive graph drawn on a canvas, fully offline. Group by folder/file or by risk type; nodes are folders, files, failure patterns (rules) and risk categories, the ring shows the worst severity, shared rules link files that repeat the same flaw. Click a node for its findings (opens the usual detail drawer), filter by severity or node type, search, zoom/pan/pin, export PNG or JSON. Works in light and dark themes.
+- **External exposure lens** (`engine/exposure.py`, `--url ... --authorized`, `--skip exposure` to turn it off): a non-intrusive posture check of a site you are authorised to test, answering "what can any visitor already see": HTTP->HTTPS and HSTS, certificate expiry, security headers, version leaks, cookie flags, CORS reflection, publicly downloadable `.env`/`.git`/backups/`phpinfo`/`actuator`/private keys (confirmed by content, soft-404 safe, values never copied), error-page leaks, TRACE, `security.txt`. About 40 GET/HEAD/OPTIONS requests; nothing is exploited. It is deliberately NOT a penetration test.
+- **`--check-skills [DIR]`** (`engine/skillcheck.py`): deterministic 0-100 quality score for AI-assistant skills (idea from NVIDIA SkillEvaluator): front matter, size, structure, every `audit.py --flag` a skill mentions must exist in the CLI, no secrets or personal paths, overlapping descriptions; INCOMPLETE (not pass) when the CLI cannot be found. Our 22 skills all pass; a test keeps it that way.
+- New screenshots (relationship map, external exposure) and README rows.
+
+### Not adopted
+- OsintHunter's people-profiling features (usernames/emails/phones across sites) conflict with the privacy rule of this tool. SkillEvaluator's live agent runs in sandboxes and LLM-graded rubrics are out of scope for a stdlib-only, offline tool.
+
 ## [1.0.34] - 2026-11-13
 
 Ideas taken from reviewing two open-source projects (only what fits a read-only static audit; nothing was copied).

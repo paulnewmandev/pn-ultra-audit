@@ -1,8 +1,8 @@
 # Audit report — vulnerable-demo
 
 - **Scope:** standard · vulnerable-demo
-- **Mode:** local · **Ref:** `no-git` · **Date:** 2026-11-13
-- **Tool:** PN-Ultra-Audit 1.0.34
+- **Mode:** local · **Ref:** `no-git` · **Date:** 2026-11-16
+- **Tool:** PN-Ultra-Audit 1.0.35
 
 ## Contents
 
@@ -136,7 +136,7 @@ gantt
     dateFormat YYYY-MM-DD
     axisFormat %d/%m
     section Now critical/high
-    Smart contract / crypto security x5 :crit, t1, 2026-11-13, 1d
+    Smart contract / crypto security x5 :crit, t1, 2026-11-16, 1d
     Hard-coded secret / credential x4 :crit, t2, after t1, 1d
     OS Command Injection x3 :crit, t3, after t2, 1d
     Weak password hashing x2 :crit, t4, after t3, 1d
@@ -2900,7 +2900,7 @@ orders.user_id -> users
 | Metric | Value |
 |---|---|
 | tool | PN-Ultra-Audit |
-| tool_version | 1.0.34 |
+| tool_version | 1.0.35 |
 | strictness | standard |
 | duplication.percent | 0.0 |
 | duplication.duplicated_lines | 0 |

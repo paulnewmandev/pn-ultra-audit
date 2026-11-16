@@ -19,6 +19,7 @@ The plan is chosen automatically from what is detected. Override with `--only a,
 | `pwa` | manifest, installability, service worker, offline, push, update flow, SW security |
 | `web3` | Solidity, Anchor/Solana, dApp patterns, wallet keys and mnemonics |
 | `db` | SQL/migrations static checks and live read-only databases (`--db`) |
+| `exposure` | External exposure of a site you are authorised to test (--url --authorized): headers, TLS, cookies, CORS, publicly reachable secrets/backups/debug pages, error leakage. Non-intrusive; nothing is exploited |
 | `domain` | SaaS multi-tenancy, fintech and banking, health-tech, e-commerce deep-dive |
 
 Extra sources (flags): `--ssh` (server/VPS), `--ftp` / `--sftp`, `--git` (any repository host), `--db` (databases), `--aws-rds`, `--url` (live site), `--vercel-project`, `--tools` (semgrep, gitleaks, npm audit, pip-audit).

@@ -12,14 +12,14 @@ from urllib.parse import urlparse, urlunparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from engine import dbdesign, openapi, sources as sourcesmod, vercel as vercelmod, repo as repomod, repofix, malware as malwaremod, aitrace as aitracemod, hardcode as hardcodemod, advisories as advmod, vulndb, cleanfix, fixplan, triage, profile as profilemod, secrets_playbook, serverfix, i18n, brand as brandmod, pwa, suppress, kbsearch, corpus, mcpserver, scanner, dbaudit, tools, remote, aws, docs, qa, seo, seo_free, gitsrc, web3, detect, agents, roadmap, scaffold, sbom as sbommod, compliance, policies, domain as domainmod, ftpsrc  # noqa: E402
+from engine import dbdesign, exposure, openapi, sources as sourcesmod, vercel as vercelmod, repo as repomod, repofix, malware as malwaremod, aitrace as aitracemod, hardcode as hardcodemod, advisories as advmod, vulndb, cleanfix, fixplan, triage, profile as profilemod, secrets_playbook, serverfix, i18n, brand as brandmod, pwa, suppress, kbsearch, corpus, mcpserver, scanner, dbaudit, tools, remote, aws, docs, qa, seo, seo_free, gitsrc, web3, detect, agents, roadmap, scaffold, sbom as sbommod, compliance, policies, domain as domainmod, ftpsrc  # noqa: E402
 from engine.kb_newbie import NEWBIE  # noqa: E402
 from engine.rules import RULES as _ALL_RULES  # noqa: E402
 from engine.kb import KB  # noqa: E402
 from engine.kb_es import KB_ES  # noqa: E402
 from engine.ui import UI  # noqa: E402
 
-NAME, VERSION = "PN-Ultra-Audit", "1.0.34"
+NAME, VERSION = "PN-Ultra-Audit", "1.0.35"
 SEV = ["critical", "high", "medium", "low", "info"]
 RANK = {s: i for i, s in enumerate(SEV)}
 PREFIX = {"vulnerability": "SEC", "bug": "BUG", "code_smell": "COD", "security_hotspot": "HOT", "architecture": "ARC", "performance": "PER", "test_gap": "TST", "dependency": "DEP"}
@@ -261,6 +261,7 @@ def main(argv=None):
     g.add_argument("--kb", metavar="QUERY", help="search the offline remediation knowledge base (e.g. --kb \"sql injection php\")")
     g.add_argument("--run", metavar="DIR", help="run dir / audit-output dir / project dir to read for --show and --mcp (default: ./audit-output)")
     g.add_argument("--mcp", action="store_true", help="serve results to AI assistants over MCP (stdio, read-only)")
+    g.add_argument("--check-skills", nargs="?", const="", default=None, metavar="DIR", help="score AI-assistant skills (SKILL.md folders) out of 100: front matter, size, structure, every audit.py flag they mention exists, no secrets/personal paths, no overlapping descriptions (default DIR: this suite's skills/; exit 1 if any fails)")
     g.add_argument("--verify-corpus", action="store_true", help="prove every tested vulnerable->fixed pair (rule fires, then stays silent)")
     g = ap.add_argument_group("AI coding assistants (install the skills / rules / commands)")
     g.add_argument("--install-agent", metavar="TOOL[,TOOL]", help="claude, codex, cursor, windsurf, kiro, opencode, trae, or all"); g.add_argument("--agent-scope", default="project", choices=["project", "user"], help="where to install (default: current project)"); g.add_argument("--agent-dir", help="project directory for --agent-scope project (default: cwd)"); g.add_argument("--force", action="store_true", help="overwrite files not created by PN-Ultra-Audit")
@@ -306,6 +307,11 @@ def main(argv=None):
         print("\n  extra (flags): --db/--aws-rds (databases), --ssh (server), --url (live SEO), --git URL (repo), --history (git secrets), --tools, --run-tests"); return 0
     if a.kb:
         print(kbsearch.format_results(a.kb)); return 0
+    if a.check_skills is not None:
+        from engine import skillcheck
+        here = os.path.dirname(os.path.abspath(__file__)); d = a.check_skills or os.path.join(here, "skills")
+        if not os.path.isdir(d): print(f"ERROR: not a directory: {d}", file=sys.stderr); return 2
+        rep = skillcheck.check_dir(d, os.path.join(here, "audit.py")); print(skillcheck.render(rep)); return 0 if rep["passed"] else 1
     if a.verify_corpus:
         r = corpus.verify(); bad = [x for x in r if not x["ok"]]
         if not r: print("The fix corpus (examples/fixes/) is not available in this install; use a git clone.", file=sys.stderr); return 2
@@ -394,7 +400,8 @@ def main(argv=None):
     except ValueError as e:
         print("ERROR: " + str(e), file=sys.stderr); return 2
     if a.db: plan.add("db")
-    if a.url or a.keywords or a.gsc_csv or a.competitor: plan.add("seo")
+    if (a.url or a.keywords or a.gsc_csv or a.competitor) and (not only or "seo" in only): plan.add("seo")
+    if a.url and "exposure" not in set(skip or ()) and (not only or "exposure" in only): plan.add("exposure")
     ddet = dict(domains=[], evidence={})
     if a.domain != "none" and pre:
         ddet = domainmod.detect(pre[0], deps_of(pre[0]))
@@ -429,6 +436,7 @@ def main(argv=None):
             if "docs" in plan: stages.append(("docs", N(f"Documentación, estándares y arquitectura ({a.strictness})", PX.get("Documentation, standards & architecture", "Documentation, standards & architecture") + f" ({a.strictness})")))
             if "tests" in plan: stages.append(("tests", N("Análisis de tests", "Test analysis")))
             if "qa" in plan: stages.append(("qa", N("QA front-end y móvil (Android · iOS · Flutter · RN)", "QA: front-end & mobile (Android · iOS · Flutter · RN)")))
+            if "exposure" in plan and a.url: stages.append(("exposure", N("Exposición externa (cabeceras, TLS, cookies, CORS, archivos públicos) - sin explotar nada", "External exposure (headers, TLS, cookies, CORS, public files) - nothing is exploited")))
             if "seo" in plan: stages.append(("seo_static", N("SEO / SEM estático (plantillas y tracking)", "Static SEO / SEM (templates & tracking)")))
             if "domain" in plan: stages.append(("domain", N("Dominio: SaaS / Fintech / Banca (aislamiento, dinero, idempotencia, webhooks)", "Domain deep-dive: SaaS / Fintech / Banking (isolation, money, idempotency, webhooks)")))
             if "vercel" in plan: stages.append(("vercel", N("Vercel: vercel.json, Next.js, crons, variables y rutas API", "Vercel: vercel.json, Next.js, crons, env vars & API routes")))
@@ -526,7 +534,8 @@ def main(argv=None):
             try: plan = detect.resolve_plan(detected, only, skip); plan = add_repo_auditor(plan, only, skip, local_root)
             except ValueError as e: print("ERROR: " + str(e), file=sys.stderr); return 2
             if a.db: plan.add("db")
-            if a.url or a.keywords or a.gsc_csv or a.competitor: plan.add("seo")
+            if (a.url or a.keywords or a.gsc_csv or a.competitor) and (not only or "seo" in only): plan.add("seo")
+            if a.url and "exposure" not in set(skip or ()) and (not only or "exposure" in only): plan.add("exposure")
             stages = build_stages(plan); S_ = {k: i for i, (k, _) in enumerate(stages)}; ui.total = len(stages)
             ui.p(ui.c("gray", "   " + N("Detectado: ", "Detected: ") + ", ".join(detected["kinds"]) + " → " + N("auditores: ", "auditors: ") + ", ".join(sorted(plan))))
             if detected.get("profile"): ui.p(ui.c("gray", "   " + N("Perfil: ", "Profile: ") + detected["profile"]["summary"]))
@@ -686,10 +695,10 @@ def main(argv=None):
         ui.done(f"{len(fs)} " + N("hallazgos", "findings") + f" · {msg}", warn=(not fs and ("failed" in msg or "not installed" in msg))); L("aws rds configuration", "audit-security", "covered" if "instance" in msg else "blocked", msg)
     crawl_pages = []
     if a.url:
-        begin("crawl")
-        cf, cinfo = seo.crawl(a.url, a.crawl_max, ui_note=ui.note)
+        cf, cinfo = ([], {})
+        if "seo" in plan: begin("crawl"); cf, cinfo = seo.crawl(a.url, a.crawl_max, ui_note=ui.note)
         raw += cf; stream(cf); crawl_pages = cinfo.get("pages", []); metrics.setdefault("seo", {})["crawl"] = cinfo
-        ui.done(f"{cinfo.get('crawled', 0)} " + N("páginas", "pages") + f" · {len(cf)} " + N("hallazgos", "findings") + f" · sitemap {cinfo.get('sitemap_urls', 0)} URLs"); L("live SEO crawl", "audit-seo", "covered", a.url)
+        if cinfo: ui.done(f"{cinfo.get('crawled', 0)} " + N("páginas", "pages") + f" · {len(cf)} " + N("hallazgos", "findings") + f" · sitemap {cinfo.get('sitemap_urls', 0)} URLs"); L("live SEO crawl", "audit-seo", "covered", a.url)
         if a.vercel_project:
             begin("vercel_api"); tok_ = os.environ.get(a.vercel_token_env, "")
             if not tok_: vaf, vainfo = [], {"error": f"{a.vercel_token_env} is not set"}
@@ -699,6 +708,12 @@ def main(argv=None):
             raw += vaf; stream(vaf); metrics.setdefault("vercel", {})["api"] = vainfo
             ui.done((f"{len(vaf)} " + N("hallazgos", "findings") + f" · {vainfo.get('env_vars', 0)} env vars") if not vainfo.get("error") else vainfo["error"], warn=bool(vainfo.get("error")))
             L("Vercel API (project settings + env var metadata)", "audit-vercel", "covered" if not vainfo.get("error") else "blocked", vainfo.get("error", "settings and variable names/types only; values never read"))
+        if "exposure" in plan:
+            begin("exposure")
+            try: xf, xinfo = exposure.audit(a.url)
+            except Exception as ex_: xf, xinfo = [], {"error": f"{type(ex_).__name__}: {str(ex_)[:80]}"}
+            raw += xf; stream(xf); metrics["exposure"] = xinfo
+            ui.done(f"{len(xf)} " + N("hallazgos", "findings") + f" · {xinfo.get('requests', 0)} " + N("peticiones de solo lectura", "read-only requests"), warn=bool(xinfo.get("error"))); L("external exposure (headers, TLS, cookies, CORS, public files)", "audit-security", "covered" if not xinfo.get("error") else "blocked", xinfo.get("error", a.url))
         begin("pwa_live")
         try: lf, linfo = pwa.live(a.url, seo._get)
         except Exception as ex: lf, linfo = [], {"error": str(ex)[:80]}
@@ -758,6 +773,7 @@ def main(argv=None):
         if r.startswith("TST-"): return "tests"
         if r.startswith(("QUA-", "DEP-NO-LOCK", "PERF-")): return "quality"
         if r.startswith(("SQL-", "DBD-")) or fam == "sql-schema": return "db"
+        if r.startswith("EXPO-") or fam == "exposure": return "exposure"
         return "security"
     raw = [f for f in raw if auditor_of(f) in plan or auditor_of(f) == "explicit"]
     if (detected or {}).get("profile"): metrics["profile"] = detected["profile"]

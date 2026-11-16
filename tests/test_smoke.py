@@ -59,7 +59,7 @@ class Smoke(unittest.TestCase):
             open(os.path.join(d, "app.py"), "w").write("from flask import Flask\napp = Flask(__name__)\n")
             open(os.path.join(d, "requirements.txt"), "w").write("flask\n")
             out = run(d, "--plan", "--lang", "en").stdout
-            self.assertIn("Detected: backend", out); self.assertIn("Skipped  : db, domain, pwa, qa, repo, seo, vercel, web3", out)
+            self.assertIn("Detected: backend", out); self.assertIn("Skipped  : db, domain, exposure, pwa, qa, repo, seo, vercel, web3", out)
 
     def test_plan_db_only(self):
         with tempfile.TemporaryDirectory() as d:
@@ -78,7 +78,7 @@ class Smoke(unittest.TestCase):
         self.assertEqual(r.returncode, 2); self.assertIn("--authorized", r.stderr)
 
     def test_version(self):
-        self.assertIn("1.0.34", run("--version").stdout)
+        self.assertIn("1.0.35", run("--version").stdout)
 
     def test_fintech_saas_domain(self):
         d = os.path.join(ROOT, "examples", "fintech-saas-demo")

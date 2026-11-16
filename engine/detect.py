@@ -16,7 +16,8 @@ AUDITORS = {
     "vercel": "Vercel: vercel.json, next.config, crons, API routes, public env vars, headers, CVEs; live site and project settings (API)",
     "pwa": "Progressive Web Apps: manifest, installability, service worker, offline, push, update flow",
     "web3": "Smart contracts (Solidity/Anchor) and dApp patterns",
-    "db": "SQL/migrations static checks and live DB connections (--db)",
+    "db": "Database DESIGN (modelling, relations, normalization, indexes, migrations) plus SQL/migrations security checks and live DB connections (--db)",
+    "exposure": "External exposure of a site you are authorised to test (--url --authorized): headers, TLS, cookies, CORS, publicly reachable secrets/backups/debug pages, error leakage. Non-intrusive; nothing is exploited",
     "domain": "Deep dive for SaaS/multi-tenant, fintech, banking, health-tech and e-commerce (tenant isolation, money, idempotency, webhooks, PCI data, audit trail)",
 }
 BACKEND_FW = r'"(express|fastify|koa|@nestjs/core|hapi|restify|apollo-server\w*|graphql-yoga|trpc|@trpc/server|hono|elysia)"|\b(django|flask|fastapi|starlette|tornado|aiohttp|sanic|falcon|pyramid)\b|laravel/framework|symfony/|slim/slim|spring-boot|micronaut|quarkus|ktor|gin-gonic|labstack/echo|gofiber|chi\b|actix-web|axum|rocket|rails|sinatra|hanami|phoenix|Microsoft\.AspNetCore|asp\.net'

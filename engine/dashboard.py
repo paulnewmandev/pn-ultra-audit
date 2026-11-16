@@ -225,6 +225,16 @@ html[dir=rtl] .viewer .vb,html[dir=rtl] .code,html[dir=rtl] .ex,html[dir=rtl] pr
 a.flink{color:var(--brand);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;overflow-wrap:break-word}a.flink:hover{text-decoration:underline}
 @media(max-width:820px){.tiles{grid-template-columns:repeat(2,1fr)}.hero .gate{position:static;text-align:left;margin-top:10px}}
 @media print{.hero{background:#0b1020!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.top .btn,nav,.tools,.drawer,.mask{display:none!important}.wrap{display:block}body{background:#fff}.card{box-shadow:none}}
+
+.gwrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+.gcv{padding:0;position:relative;overflow:hidden}.gcv canvas{display:block;width:100%;height:640px;cursor:grab;touch-action:none;background:radial-gradient(circle at 50% 40%,var(--panel2),var(--panel))}
+.glg{position:absolute;left:10px;bottom:30px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px)}.ghint{position:absolute;left:12px;bottom:8px}
+.gpanel{max-height:640px;overflow:auto}.gpanel h3{margin:0 0 6px}.gpanel h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--bd);border-radius:99px;background:var(--panel);cursor:pointer;font-size:12px}.chip i,.gleg i{display:inline-block;width:10px;height:10px;border-radius:50%}.chip.off{opacity:.4;text-decoration:line-through}
+.gleg{list-style:none;padding:0;display:grid;gap:6px}.gleg li{display:flex;align-items:center;gap:8px}
+.gbadge{display:inline-block;padding:2px 10px;border-radius:99px;color:#fff;font-size:11px;font-weight:700}.gsev{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.gnb{display:flex;flex-wrap:wrap;gap:6px}
+.gfl{display:grid;gap:6px}.gf{display:flex;gap:8px;text-align:left;background:var(--panel2);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;cursor:pointer}.gf i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px}.gf:hover{border-color:var(--brand)}
+@media(max-width:1000px){.gwrap{grid-template-columns:1fr}.gcv canvas{height:480px}.gpanel{max-height:none}}
 """
 
 JS = r"""
@@ -244,7 +254,7 @@ const isHC=f=>/^(HC-|TODO-)/.test(f.rule)||f.rule==='SEC-HARDCODED'||f.category=
 const views={overview:()=>true,issues:()=>true,security:isSec,reliability:isRel,maintain:isMaint,qa:isQA,docs:isDoc,infra:isInfra,seo:isSEO,pwa:isPWA,vercel:isVercel,hygiene:isHyg,malware:isMal,aitrace:isAI,hardcode:isHC,advisories:isAdv};
 const cnt=k=>F.filter(views[k]).length;
 const SCP=M.scope||{},RAN_=new Set(SCP.ran||[]),CODE_=SCP.code!==false;
-const REQ={reliability:()=>CODE_,maintain:()=>CODE_,arch:()=>CODE_,roadmap:()=>CODE_,repo:()=>CODE_&&!!M.tree,qa:()=>RAN_.has('qa')||RAN_.has('tests'),docs:()=>RAN_.has('docs'),seo:()=>RAN_.has('seo'),pwa:()=>RAN_.has('pwa'),vercel:()=>RAN_.has('vercel'),hygiene:()=>RAN_.has('repo'),malware:()=>RAN_.has('malware'),aitrace:()=>RAN_.has('aitrace'),hardcode:()=>RAN_.has('hardcode'),advisories:()=>RAN_.has('advisories'),infra:()=>RAN_.has('db')||RAN_.has('servers')||!SCP.ran};
+const REQ={graph:()=>F.some(f=>f.location&&f.location.file),reliability:()=>CODE_,maintain:()=>CODE_,arch:()=>CODE_,roadmap:()=>CODE_,repo:()=>CODE_&&!!M.tree,qa:()=>RAN_.has('qa')||RAN_.has('tests'),docs:()=>RAN_.has('docs'),seo:()=>RAN_.has('seo'),pwa:()=>RAN_.has('pwa'),vercel:()=>RAN_.has('vercel'),hygiene:()=>RAN_.has('repo'),malware:()=>RAN_.has('malware'),aitrace:()=>RAN_.has('aitrace'),hardcode:()=>RAN_.has('hardcode'),advisories:()=>RAN_.has('advisories'),infra:()=>RAN_.has('db')||RAN_.has('servers')||!SCP.ran};
 const showView=k=>!SCP.ran||(REQ[k]?REQ[k]():true)||(views[k]&&F.some(views[k]));
 function hbars(rows,max){max=max||Math.max(1,...rows.map(r=>r.v));return rows.map(r=>`<div class="hb"><div class="t" title="${esc(r.k)}">${esc(r.k)}</div><div class="trk"><i style="width:${r.v/max*100}%"></i></div><div>${r.v}</div></div>`).join('')}
 function line(hist,cur){const pts=hist.concat([cur]);if(pts.length<2)return `${NODATA()}`;const W=520,H=140,P=24,mx=Math.max(1,...pts.map(p=>p.confirmed)),x=i=>P+i*(W-2*P)/(pts.length-1),y=v=>H-P-(v/mx)*(H-2*P);
@@ -300,12 +310,12 @@ const ICON={
  folder:IC('<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>'),
  file:IC('<path d="M6.5 3h7l4.5 4.5V21h-11.5z"/><path d="M13.5 3v4.5H18"/>'),
  pprev:IC('<path d="M15 6l-6 6 6 6"/>'),pnext:IC('<path d="M9 6l6 6-6 6"/>'),expand:IC('<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>'),collapse:IC('<path d="M7 4l5 5 5-5M7 20l5-5 5 5"/>'),
- chev:IC('<path d="M9 6l6 6-6 6"/>')};
+ chev:IC('<path d="M9 6l6 6-6 6"/>'),graph:IC('<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7l8 1M7.5 8l3.5 8M16.5 10l-3 6"/>')};
 let ST={view:'overview',sev:new Set(),q:'',cat:'',status:'all',hideFixed:false,onlyNew:false,sort:['sev',1],page:0,sel:null};
 function nav(){const B=(k,label,n)=>`<button data-v="${k}" class="${ST.view===k?'on':''}"><span class="nl"><span class="ni">${ICON[k]||ICON.overview}</span>${label}</span><span class="n">${n??''}</span></button>`;
  const lab=k=>({report:L2('Informe ejecutivo','Executive report'),repo:L2('Repositorio','Repository'),pwa:'PWA',vercel:'Vercel',hygiene:L2('Higiene del repo','Repo hygiene'),malware:L2('Malware y backdoors','Malware & backdoors'),aitrace:L2('Rastros de IA','AI traces'),hardcode:L2('Hardcode y TODOs','Hardcode & TODOs'),advisories:L2('Avisos por versión','Version advisories')}[k]||T[k]);
  const main=Object.keys(views).filter(k=>showView(k)&&(!['pwa','vercel','hygiene'].includes(k)||cnt(k)||(k==='pwa'&&M.pwa)||(k==='vercel'&&M.vercel&&M.vercel.detected)||(k==='hygiene'&&M.repo&&M.repo.git))).map(k=>B(k,lab(k),k==='overview'?'':cnt(k))).join('');
- $('#nav').innerHTML=B('report',lab('report'),'')+main+(M.domain?B('domain',(M.domain.domains[0]||'Domain').toUpperCase(),''):'')+(showView('roadmap')?B('roadmap',L2('Roadmap','Roadmap'),''):'')+(M.compliance&&M.compliance.frameworks&&M.compliance.frameworks.length?B('compliance',L2('Compliance','Compliance'),''):'')+(showView('arch')?B('arch',T.arch,''):'')+B('owasp',T.owasp,'')+B('plan',T.plan,'')+(showView('repo')?B('repo',lab('repo'),M.tree?M.tree.files:''):'')+B('coverage',T.coverage,'');
+ $('#nav').innerHTML=B('report',lab('report'),'')+main+(M.domain?B('domain',(M.domain.domains[0]||'Domain').toUpperCase(),''):'')+(showView('roadmap')?B('roadmap',L2('Roadmap','Roadmap'),''):'')+(M.compliance&&M.compliance.frameworks&&M.compliance.frameworks.length?B('compliance',L2('Compliance','Compliance'),''):'')+(showView('arch')?B('arch',T.arch,''):'')+B('owasp',T.owasp,'')+B('plan',T.plan,'')+(showView('repo')?B('repo',lab('repo'),M.tree?M.tree.files:''):'')+(showView('graph')?B('graph',L2('Mapa de relaciones','Relationship map'),''):'')+B('coverage',T.coverage,'');
  $$('#nav button').forEach(b=>b.onclick=()=>{ST.view=b.dataset.v;DT.reset();ST.sev=new Set();ST.cat='';render();scrollTo(0,0)})}
 const LC={Python:'#3776ab',JavaScript:'#f7df1e',TypeScript:'#3178c6',PHP:'#777bb4',Java:'#e76f00',Kotlin:'#7f52ff',Swift:'#fa7343',Go:'#00add8',Rust:'#ce422b','C#':'#68217a',C:'#555555','C++':'#00599c',Ruby:'#cc342d',Dart:'#0175c2',Solidity:'#8a8aa0',Vue:'#42b883',Svelte:'#ff3e00',SQL:'#e38c00',Shell:'#4eaa25',HTML:'#e34c26',CSS:'#563d7c',Terraform:'#7b42bc',Docker:'#2496ed',YAML:'#cb171e',Scala:'#dc322f',Lua:'#000080','Objective-C':'#438eff'};
 const TL=D.logos||{};
@@ -801,13 +811,103 @@ function pruneEmpty(root){if(!root)return;$$('.dt',root).forEach(t=>{const o=DT.
  $$('.dt[data-nodata],.empty.mini',root).forEach(t=>{const c=t.closest('.card');if(!c||!root.contains(c))return;t.dataset.x='1';const cl=c.cloneNode(true);cl.querySelectorAll('.ch,h1,h2,h3,h4,.small.mut,.chr').forEach(x=>{if(!x.closest('[data-x]'))x.parentNode.removeChild(x)});const tg=cl.querySelector('[data-x]');if(tg)tg.parentNode.removeChild(tg);
   const rest=cl.textContent.trim()||cl.querySelector('table,svg,canvas,img,input,button,.dt');delete t.dataset.x;if(!rest)c.parentNode.removeChild(c);else if(t.classList.contains('empty'))t.parentNode.removeChild(t)});
  $$('.grid',root).forEach(g=>{if(!g.children.length)g.parentNode.removeChild(g)})}
-function render(keep){const v=ST.view;let h;if(v==='print')h=printView();else if(v==='report')h=reportView(false);else if(v==='repo')h=repoView();else if(v==='overview')h=overview();else if(v==='plan')h=planView();else if(v==='owasp')h=owaspView();else if(v==='coverage')h=coverageView();else if(v==='arch')h=archView();else if(v==='roadmap')h=roadmapView();else if(v==='domain')h=domainView();else if(v==='compliance')h=complianceView();else if(v==='seo')h=seoView();else h=issues();
- const y=scrollY;$('#main').innerHTML=h;nav();if(!['overview','plan','owasp','coverage','arch','seo','print','roadmap','compliance','domain','report','repo'].includes(v))bindIssues();if(v==='repo')bindTree();DT.mount();pruneEmpty($('#main'));bindRows();
+/* ===== Relationship map (interactive graph, canvas, offline) ===== */
+let GR=null;
+const GCOL={project:'#7c3aed',dir:'#818cf8',file:'#14b8a6',rule:'#f59e0b',cat:'#22c55e',more:'#64748b'},GSEV=Object.assign({review:'#a855f7'},SC),GW={critical:8,high:5,medium:3,low:1,info:.3};
+const gSv=f=>f.severity||'review';
+function gBuild(mode){
+ const fs=F.filter(f=>!f.legacy&&f.location&&f.location.file&&!FIX[f.fingerprint]&&!GR.off.has(gSv(f)));
+ const N=new Map(),E=new Map();
+ const node=(id,t,label)=>{let n=N.get(id);if(!n){n={id,t,label,n:0,w:0,worst:9,ids:[],x:0,y:0,vx:0,vy:0,pin:false};N.set(id,n)}return n};
+ const add=(n,f)=>{n.n++;n.w+=GW[f.severity]||.6;if(f.severity)n.worst=Math.min(n.worst,SEV.indexOf(f.severity));n.ids.push(f.id)};
+ const edge=(a,b)=>{const k=a+'>'+b,e=E.get(k);if(e)e.w++;else E.set(k,{a,b,w:1})};
+ const wt=f=>GW[f.severity]||.6;
+ const byFile=new Map();fs.forEach(f=>{const k=f.location.file;if(!byFile.has(k))byFile.set(k,[]);byFile.get(k).push(f)});
+ const files=[...byFile.entries()].map(([p,a])=>({p,a,w:a.reduce((s,f)=>s+wt(f),0)})).sort((x,y)=>y.w-x.w);
+ const nf=mode==='risk'?26:60,keep=files.slice(0,nf),rest=files.slice(nf);
+ const rw=new Map();keep.forEach(o=>o.a.forEach(f=>rw.set(f.rule,(rw.get(f.rule)||0)+wt(f))));
+ const rules=new Set([...rw.entries()].sort((a,b)=>b[1]-a[1]).slice(0,mode==='risk'?28:40).map(x=>x[0]));
+ const root=node('p','project',D.meta.repo||'project');
+ const dirOf=p=>{const s=p.split('/');return s.length>1?s.slice(0,Math.min(2,s.length-1)).join('/'):'.'};
+ keep.forEach(o=>{const fn=node('f:'+o.p,'file',o.p.split('/').pop());fn.path=o.p;o.a.forEach(f=>{add(fn,f);add(root,f)});
+  if(mode==='risk'){o.a.forEach(f=>{if(!rules.has(f.rule))return;const rn=node('r:'+f.rule,'rule',f.rule);add(rn,f);edge('r:'+f.rule,'f:'+o.p)})}
+  else{const d=dirOf(o.p),dn=node('d:'+d,'dir',d==='.'?'/':d);o.a.forEach(f=>add(dn,f));edge('p','d:'+d);edge('d:'+d,'f:'+o.p);
+   new Set(o.a.map(f=>f.rule)).forEach(r=>{if(!rules.has(r))return;edge('f:'+o.p,'r:'+r)});
+   o.a.forEach(f=>{if(rules.has(f.rule))add(node('r:'+f.rule,'rule',f.rule),f)})}});
+ if(mode==='risk'){
+  [...N.values()].filter(n=>n.t==='rule').forEach(rn=>{const fx=fs.find(f=>f.rule===rn.label),c=fx&&(fx.category||fx.family)||'other',cn=node('c:'+c,'cat',c);cn.ids.push(...rn.ids);cn.n+=rn.n;cn.w+=rn.w;cn.worst=Math.min(cn.worst,rn.worst);edge('c:'+c,'r:'+rn.label)})}
+ else rest.forEach(o=>{const d=dirOf(o.p),m=node('m:'+d,'more','+files');m.n+=o.a.length;m.w+=o.w;edge('d:'+d,'m:'+d);if(!N.has('d:'+d)){node('d:'+d,'dir',d==='.'?'/':d);edge('p','d:'+d)}});
+ [...N.values()].forEach(n=>{if(n.t==='more')n.label='+'+n.n+' '+L2('hallazgos','findings')});
+ if(mode==='risk')N.delete('p');
+ const nodes=[...N.values()],ix=new Map(nodes.map((n,i)=>[n.id,i]));
+ const edges=[...E.values()].filter(e=>ix.has(e.a)&&ix.has(e.b)).map(e=>({a:ix.get(e.a),b:ix.get(e.b),w:e.w}));
+ nodes.forEach((n,i)=>{const a=i*2.399963,r=40+Math.sqrt(i)*38;n.x=Math.cos(a)*r;n.y=Math.sin(a)*r;n.r=n.t==='project'?22:Math.max(8,Math.min(26,6+Math.sqrt(n.n)*3.2))});
+ root.pin=mode!=='risk';root.x=0;root.y=0;
+ const adj=nodes.map(()=>new Set());edges.forEach(e=>{adj[e.a].add(e.b);adj[e.b].add(e.a)});
+ return {nodes,edges,adj,mode}}
+function gTick(g,a){const ns=g.nodes,n=ns.length,KK=1400*(1+n/70),cl=v=>v>24?24:(v<-24?-24:v);
+ for(let i=0;i<n;i++){const p=ns[i];for(let j=i+1;j<n;j++){const q=ns[j];let dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy+1;const d=Math.sqrt(d2),f=Math.min(6,(KK*a)/d2*(1+(p.r+q.r)/30));dx=dx/d*f;dy=dy/d*f;if(!p.pin){p.vx+=dx;p.vy+=dy}if(!q.pin){q.vx-=dx;q.vy-=dy}}}
+ g.edges.forEach(e=>{const p=ns[e.a],q=ns[e.b];let dx=q.x-p.x,dy=q.y-p.y;const d=Math.sqrt(dx*dx+dy*dy)||1,L=(p.t==='project'||q.t==='project')?95:(p.t==='rule'||q.t==='rule'?110:60),f=Math.max(-6,Math.min(6,(d-L)*.02*Math.max(a,.15)));dx=dx/d*f;dy=dy/d*f;if(!p.pin){p.vx+=dx;p.vy+=dy}if(!q.pin){q.vx-=dx;q.vy-=dy}});
+ ns.forEach(p=>{if(p.pin)return;p.vx-=p.x*.006;p.vy-=p.y*.006;p.vx*=.82;p.vy*=.82;p.x+=cl(p.vx);p.y+=cl(p.vy)})}
+function gFit(){const g=GR.g,cv=GR.cv;if(!g.nodes.length)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;g.nodes.forEach(n=>{x0=Math.min(x0,n.x-n.r);x1=Math.max(x1,n.x+n.r);y0=Math.min(y0,n.y-n.r);y1=Math.max(y1,n.y+n.r)});
+ const w=cv.clientWidth,h=cv.clientHeight,k=Math.min(w/(x1-x0+90),h/(y1-y0+70),2.6);GR.k=k;GR.tx=w/2-((x0+x1)/2)*k;GR.ty=h/2-((y0+y1)/2)*k}
+function gHex(c,x,y,r){c.beginPath();for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;i?c.lineTo(x+r*Math.cos(a),y+r*Math.sin(a)):c.moveTo(x+r*Math.cos(a),y+r*Math.sin(a))}c.closePath()}
+function gDraw(){const cv=GR.cv,c=GR.c,g=GR.g,dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr}
+ const cs=getComputedStyle(document.documentElement),fg=cs.getPropertyValue('--fg').trim()||'#222',bd=cs.getPropertyValue('--bd').trim()||'#ccc',pn=cs.getPropertyValue('--panel').trim()||'#fff';
+ c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);c.translate(GR.tx,GR.ty);c.scale(GR.k,GR.k);
+ const hl=GR.hover!=null?GR.hover:GR.sel,near=hl!=null?g.adj[hl]:null,vis=n=>!GR.hide.has(n.t);
+ g.edges.forEach(e=>{const p=g.nodes[e.a],q=g.nodes[e.b];if(!vis(p)||!vis(q))return;const on=hl!=null&&(e.a===hl||e.b===hl);c.globalAlpha=hl==null?.38:(on?.95:.06);c.strokeStyle=on?(GCOL[p.t]||fg):fg;c.lineWidth=(on?2:1)+Math.min(2,Math.log2(e.w+1)*.5);c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.stroke()});
+ g.nodes.forEach((n,i)=>{if(!vis(n))return;const dim=hl!=null&&i!==hl&&!(near&&near.has(i));c.globalAlpha=dim?.15:1;const col=GCOL[n.t],ring=n.worst<5?GSEV[SEV[n.worst]]:(n.t==='file'||n.t==='rule'?GSEV.review:null);
+  c.fillStyle=col;c.beginPath();
+  if(n.t==='dir'||n.t==='more'){const r=n.r,x=n.x-r,y=n.y-r;c.roundRect?c.roundRect(x,y,2*r,2*r,5):c.rect(x,y,2*r,2*r)}
+  else if(n.t==='rule'){gHex(c,n.x,n.y,n.r*1.1)}
+  else if(n.t==='cat'){c.moveTo(n.x,n.y-n.r*1.2);c.lineTo(n.x+n.r*1.1,n.y+n.r*.9);c.lineTo(n.x-n.r*1.1,n.y+n.r*.9);c.closePath()}
+  else c.arc(n.x,n.y,n.r,0,7);
+  c.fill();if(ring&&n.t!=='project'){c.lineWidth=2.5;c.strokeStyle=ring;c.stroke()}if(i===GR.sel){c.lineWidth=3;c.strokeStyle=fg;c.stroke()}
+  const big=n.t==='project'||n.t==='dir'||n.t==='cat'||i===hl||(near&&near.has(i)&&hl===GR.sel)||(n.t==='rule'&&(GR.k>.9||n.n>2))||(n.t==='file'&&(n.r>13||GR.k>1.3));
+  if(big&&!dim){c.globalAlpha=1;c.font=(n.t==='project'?'700 13px':'600 11px')+' -apple-system,Segoe UI,sans-serif';c.textAlign='center';const t=n.label.length>26?n.label.slice(0,25)+'…':n.label,y=n.y+n.r+13;c.lineWidth=4;c.strokeStyle=pn;c.strokeText(t,n.x,y);c.fillStyle=fg;c.fillText(t,n.x,y)}});
+ c.globalAlpha=1}
+function gLoop(){if(!GR||!GR.cv.isConnected)return;if(GR.alpha>.012){gTick(GR.g,GR.alpha);GR.alpha*=.985;if(GR.fitNext>0){GR.fitNext--;if(GR.fitNext===0)gFit()}}gDraw();GR.raf=requestAnimationFrame(gLoop)}
+function gAt(x,y){const wx=(x-GR.tx)/GR.k,wy=(y-GR.ty)/GR.k,ns=GR.g.nodes;for(let i=ns.length-1;i>=0;i--){const n=ns[i];if(GR.hide.has(n.t))continue;const dx=wx-n.x,dy=wy-n.y,r=n.r+4/GR.k;if(dx*dx+dy*dy<=r*r)return i}return null}
+function gPanel(){const p=$('#gp'),g=GR.g,i=GR.sel;
+ if(i==null){const cnt={};g.nodes.forEach(n=>cnt[n.t]=(cnt[n.t]||0)+1);p.innerHTML=`<h3>${L2('Cómo leer el mapa','How to read the map')}</h3><p class="small mut">${L2('Cada nodo es una parte de tu proyecto o un tipo de riesgo; el anillo de color es la peor severidad. Las líneas muestran dónde vive cada problema, y los nodos hexagonales (reglas) conectan archivos distintos que comparten el mismo fallo.','Each node is a part of your project or a kind of risk; the colored ring is the worst severity. Lines show where each problem lives, and the hexagon nodes (rules) connect different files that share the same flaw.')}</p><ul class="small gleg"><li><i style="background:${GCOL.project}"></i>${L2('Proyecto','Project')}</li><li><i style="background:${GCOL.dir};border-radius:3px"></i>${L2('Carpeta','Folder')}</li><li><i style="background:${GCOL.file}"></i>${L2('Archivo','File')}</li><li><i style="background:${GCOL.rule};clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)"></i>${L2('Regla (patrón de fallo)','Rule (failure pattern)')}</li><li><i style="background:${GCOL.cat};clip-path:polygon(50% 0,100% 100%,0 100%)"></i>${L2('Categoría de riesgo','Risk category')}</li></ul><p class="small mut">${L2('Clic en un nodo para ver sus hallazgos · arrastra para moverlo · rueda para hacer zoom.','Click a node to see its findings · drag to move it · wheel to zoom.')}</p>`;return}
+ const n=g.nodes[i],ids=[...new Set(n.ids)],fl=ids.map(id=>F.find(f=>f.id===id)).filter(Boolean).sort((a,b)=>(SEV.indexOf(a.severity||'info')+(a.severity?0:.5))-(SEV.indexOf(b.severity||'info')+(b.severity?0:.5)));
+ const sc={};fl.forEach(f=>sc[gSv(f)]=(sc[gSv(f)]||0)+1);
+ const nb=[...g.adj[i]].map(j=>g.nodes[j]).sort((a,b)=>b.n-a.n).slice(0,12);
+ p.innerHTML=`<div class="gbadge" style="background:${GCOL[n.t]}">${({project:L2('Proyecto','Project'),dir:L2('Carpeta','Folder'),file:L2('Archivo','File'),rule:L2('Regla','Rule'),cat:L2('Categoría','Category'),more:L2('Resto','Rest')})[n.t]}</div><h3 style="margin:6px 0 2px;word-break:break-all">${esc(n.path||n.label)}</h3>
+ <div class="gsev">${Object.entries(sc).map(([s,k])=>`<span class="pill" style="background:${GSEV[s]}">${k} ${s==='review'?L2('revisar','review'):s}</span>`).join('')||`<span class="small mut">${L2('Sin hallazgos','No findings')}</span>`}</div>
+ ${nb.length?`<h4>${L2('Conectado con','Connected to')}</h4><div class="gnb">${nb.map(m=>`<button type="button" class="chip" data-gn="${g.nodes.indexOf(m)}"><i style="background:${GCOL[m.t]}"></i>${esc(m.label.length>28?m.label.slice(0,27)+'…':m.label)}</button>`).join('')}</div>`:''}
+ <h4>${L2('Hallazgos','Findings')} (${fl.length})</h4><div class="gfl">${fl.slice(0,40).map(f=>`<button type="button" class="gf" data-gf="${esc(f.id)}"><i style="background:${GSEV[gSv(f)]}"></i><span><b>${esc(f.rule)}</b> ${esc(f.title)}<br><small class="mut">${esc(f.location.file)}:${f.location.line}</small></span></button>`).join('')}${fl.length>40?`<p class="small mut">+${fl.length-40}</p>`:''}</div>`;
+ $$('[data-gn]',p).forEach(b=>b.onclick=()=>{GR.sel=+b.dataset.gn;gPanel()});$$('[data-gf]',p).forEach(b=>b.onclick=()=>drawer(b.dataset.gf))}
+function gLegend(){const g=GR.g,cnt={};g.nodes.forEach(n=>cnt[n.t]=(cnt[n.t]||0)+1);const nm={project:L2('Proyecto','Project'),dir:L2('Carpetas','Folders'),file:L2('Archivos','Files'),rule:L2('Reglas','Rules'),cat:L2('Categorías','Categories'),more:L2('Resto','Rest')};
+ $('#glg').innerHTML=Object.keys(cnt).map(t=>`<button type="button" class="chip ${GR.hide.has(t)?'off':''}" data-gt="${t}"><i style="background:${GCOL[t]}"></i>${nm[t]} ${cnt[t]}</button>`).join('');$$('[data-gt]').forEach(b=>b.onclick=()=>{GR.hide.has(b.dataset.gt)?GR.hide.delete(b.dataset.gt):GR.hide.add(b.dataset.gt);gLegend()})}
+function gStart(mode){GR.mode=mode;GR.g=gBuild(mode);GR.sel=null;GR.hover=null;GR.alpha=1;for(let i=0;i<260;i++)gTick(GR.g,Math.max(.25,1-i/300));GR.alpha=.4;GR.fitNext=60;gFit();gLegend();gPanel()}
+function graphView(){const n=F.filter(f=>!f.legacy&&f.location&&f.location.file).length;if(!n)return `<h1>${L2('Mapa de relaciones','Relationship map')}</h1>${NODATA()}`;
+ return `<h1>${L2('Mapa de relaciones','Relationship map')}</h1><p class="small mut" style="margin-top:-6px">${L2('Dónde viven los problemas y qué fallos se repiten entre archivos. Sin red: todo se calcula en tu navegador.','Where the problems live and which flaws repeat across files. No network: everything is computed in your browser.')}</p>
+ <div class="tools"><select id="gmode" class="btn"><option value="files">${L2('Agrupar: por carpeta y archivo','Group: by folder and file')}</option><option value="risk">${L2('Agrupar: por tipo de riesgo','Group: by risk type')}</option></select><input type="search" class="dt-q" id="gq" placeholder="${L2('Buscar archivo o regla…','Find file or rule…')}">
+ ${[...SEV,'review'].map(s=>`<button type="button" class="chip gsv" data-gs="${s}" title="${s}"><i style="background:${GSEV[s]}"></i>${s==='review'?L2('revisar','review'):s}</button>`).join('')}
+ <button type="button" class="btn" id="gfit">${L2('Ajustar','Fit')}</button><button type="button" class="btn" id="grel">${L2('Reorganizar','Re-layout')}</button><button type="button" class="btn" id="gpng">PNG</button><button type="button" class="btn" id="gjson">JSON</button></div>
+ <div class="gwrap"><div class="card gcv"><canvas id="gc" role="img" aria-label="${L2('Mapa de relaciones de hallazgos','Findings relationship map')}"></canvas><div class="glg" id="glg"></div><div class="ghint small mut">${L2('Rueda: zoom · arrastrar fondo: mover · arrastrar nodo: fijarlo · doble clic: soltarlo','Wheel: zoom · drag background: pan · drag node: pin it · double-click: release')}</div></div><aside class="card gpanel" id="gp"></aside></div>`}
+function bindGraph(){const cv=$('#gc');if(!cv)return;if(GR&&GR.raf)cancelAnimationFrame(GR.raf);const old=GR;GR={cv,c:cv.getContext('2d'),k:1,tx:0,ty:0,sel:null,hover:null,hide:new Set(),off:old?old.off:new Set(),mode:old?old.mode:'files',alpha:1,fitNext:0};
+ $('#gmode').value=GR.mode;$$('.gsv').forEach(b=>{b.classList.toggle('off',GR.off.has(b.dataset.gs));b.onclick=()=>{GR.off.has(b.dataset.gs)?GR.off.delete(b.dataset.gs):GR.off.add(b.dataset.gs);b.classList.toggle('off');gStart(GR.mode)}});
+ $('#gmode').onchange=e=>gStart(e.target.value);$('#gfit').onclick=gFit;$('#grel').onclick=()=>{GR.g.nodes.forEach(n=>{if(n.t!=='project')n.pin=false});GR.alpha=1;GR.fitNext=80};
+ $('#gpng').onclick=()=>cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='relationship-map.png';a.click()});
+ $('#gjson').onclick=()=>{const g=GR.g;dl('relationship-map.json',JSON.stringify({nodes:g.nodes.map(n=>({id:n.id,type:n.t,label:n.label,findings:n.n,weight:+n.w.toFixed(1)})),edges:g.edges.map(e=>({from:g.nodes[e.a].id,to:g.nodes[e.b].id,weight:e.w}))},null,1),'application/json')};
+ $('#gq').oninput=e=>{const q=e.target.value.trim().toLowerCase();if(!q)return;const i=GR.g.nodes.findIndex(n=>(n.path||n.label).toLowerCase().includes(q));if(i>=0){GR.sel=i;const n=GR.g.nodes[i];GR.tx=cv.clientWidth/2-n.x*GR.k;GR.ty=cv.clientHeight/2-n.y*GR.k;gPanel()}};
+ let drag=null,pan=null,moved=false;const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const[x,y]=pos(e),i=gAt(x,y);moved=false;if(i!=null){drag=i}else pan=[x-GR.tx,y-GR.ty]};
+ cv.onpointermove=e=>{const[x,y]=pos(e);if(drag!=null){const n=GR.g.nodes[drag];n.x=(x-GR.tx)/GR.k;n.y=(y-GR.ty)/GR.k;n.pin=true;n.vx=n.vy=0;moved=true;GR.alpha=Math.max(GR.alpha,.25)}else if(pan){GR.tx=x-pan[0];GR.ty=y-pan[1];moved=true}else{const i=gAt(x,y);if(i!==GR.hover){GR.hover=i;cv.style.cursor=i!=null?'pointer':'grab'}}};
+ cv.onpointerup=e=>{if(drag!=null&&!moved){GR.sel=drag;gPanel()}else if(drag==null&&!moved){GR.sel=null;gPanel()}drag=null;pan=null};
+ cv.ondblclick=e=>{const[x,y]=pos(e),i=gAt(x,y);if(i!=null&&GR.g.nodes[i].t!=='project'){GR.g.nodes[i].pin=false;GR.alpha=Math.max(GR.alpha,.4)}};
+ cv.onwheel=e=>{e.preventDefault();const[x,y]=pos(e),f=e.deltaY<0?1.12:1/1.12,k=Math.max(.15,Math.min(4,GR.k*f));GR.tx=x-(x-GR.tx)*(k/GR.k);GR.ty=y-(y-GR.ty)*(k/GR.k);GR.k=k};
+ cv.onpointerleave=()=>{GR.hover=null};gStart(GR.mode);GR.raf=requestAnimationFrame(gLoop)}
+function render(keep){const v=ST.view;let h;if(v==='print')h=printView();else if(v==='report')h=reportView(false);else if(v==='repo')h=repoView();else if(v==='graph')h=graphView();else if(v==='overview')h=overview();else if(v==='plan')h=planView();else if(v==='owasp')h=owaspView();else if(v==='coverage')h=coverageView();else if(v==='arch')h=archView();else if(v==='roadmap')h=roadmapView();else if(v==='domain')h=domainView();else if(v==='compliance')h=complianceView();else if(v==='seo')h=seoView();else h=issues();
+ const y=scrollY;$('#main').innerHTML=h;nav();if(GR&&GR.raf&&v!=='graph'){cancelAnimationFrame(GR.raf);GR.raf=0}if(!['overview','plan','owasp','coverage','arch','seo','print','roadmap','compliance','domain','report','repo','graph'].includes(v))bindIssues();if(v==='repo')bindTree();if(v==='graph')bindGraph();DT.mount();pruneEmpty($('#main'));bindRows();
  if(v==='roadmap'){const b=$('#cpb');if(b)b.onclick=()=>{const m=[...conf].filter(f=>!f.legacy&&!FIX[f.fingerprint]).sort((a,b)=>SEV.indexOf(a.severity)-SEV.indexOf(b.severity)||a.effort_min-b.effort_min).slice(0,5);copy('Fix these issues in my project one at a time. For each: explain the problem simply, make the smallest safe change, add or adjust a test, then show the diff. One commit per issue.\n\n'+m.map((f,i)=>(i+1)+'. ['+f.severity+'] '+f.title+' - '+f.location.file+':'+f.location.line+'\nSteps: '+(f.fix_steps||[f.fix]).slice(0,3).join(' | ')).join('\n\n'))};$$('.cpi').forEach(a=>a.onclick=e=>{e.preventDefault();const it=Object.values(M.roadmap.dimensions).flatMap(d=>d.items).find(x=>x.id===a.dataset.id);copy('Help me add this professional practice to my project: '+it.title+'. Why: '+it.why+' How: '+it.how+'. Show the exact files to create/change for my stack, explain each step simply, and add tests where relevant.')})}if(v==='compliance')$$('[data-fw]').forEach(c=>c.onclick=()=>{ST.fw=c.dataset.fw;render(true)});if(v==='plan'&&$('#cpl')){planBind();$('#cpl').onclick=()=>copy(planMd());$('#dlp').onclick=()=>dl('fix-plan.md',planMd(),'text/markdown')}if(keep)scrollTo(0,y)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#viewer.open')&&!$('#drawer.open')){viewerClose();return}if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if($('#viewer.open')&&!$('#drawer.open')&&(e.key==='n'||e.key==='p')){viewerStep(e.key==='n'?1:-1);return}if(e.key==='Escape')closeD();const l=ST.list||[];if(!l.length)return;let i=l.findIndex(f=>f.id===ST.sel);if(e.key==='j'){drawer(l[Math.min(l.length-1,i+1)].id)}if(e.key==='k'){drawer(l[Math.max(0,i-1)].id)}if(e.key==='x'&&ST.sel){const f=F.find(x=>x.id===ST.sel);FIX[f.fingerprint]?delete FIX[f.fingerprint]:FIX[f.fingerprint]=1;saveFix();drawer(ST.sel);render(true)}});
 $('#mask').onclick=closeD;$('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark';try{localStorage.setItem('pnua-theme',r.dataset.theme)}catch(e){}};try{const t=localStorage.getItem('pnua-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 $('#print').onclick=()=>print();$('#edcfg').onclick=()=>{try{editorCfg(true)}catch(e){}};
-(function(){const h=new URLSearchParams(location.hash.slice(1));if(h.get('theme'))document.documentElement.dataset.theme=h.get('theme');if(h.get('v')&&(views[h.get('v')]||['arch','owasp','plan','coverage','print','roadmap','compliance','domain','report','repo'].includes(h.get('v'))))ST.view=h.get('v');render();if(h.get('id'))drawer(h.get('id'))})();
+(function(){const h=new URLSearchParams(location.hash.slice(1));if(h.get('theme'))document.documentElement.dataset.theme=h.get('theme');if(h.get('v')&&(views[h.get('v')]||['arch','owasp','plan','coverage','print','roadmap','compliance','domain','report','repo','graph'].includes(h.get('v'))))ST.view=h.get('v');render();if(h.get('id'))drawer(h.get('id'))})();
 window.addEventListener('hashchange',()=>location.reload());
 """
 

@@ -1,6 +1,6 @@
 ---
 name: audit-aitrace
-description: Project-finish auditor for AI traces. Finds comments and docs that reveal AI-assisted authoring, AI agent and spec files committed to the repo (CLAUDE.md, AGENTS.md, .cursor/, .windsurfrules, openspec/, .specify/), git Co-Authored-By trailers and generated-by banners, provenance metadata in images/PDFs (C2PA, IPTC, Midjourney/Stable Diffusion, PDF producer), leftover truncation markers and invisible Unicode, and explains how to remove each one safely. Informational, read-only; it never defeats statistical AI watermarks.
+description: Project-finish auditor for AI traces. Finds comments and docs that reveal AI-assisted authoring, AI agent and spec files committed to the repo (CLAUDE.md, AGENTS.md, .cursor/, .windsurfrules, openspec/, .specify/), git Co-Authored-By trailers and generated-by banners, provenance metadata in images/PDFs (C2PA, IPTC, Midjourney/Stable Diffusion, PDF producer), leftover truncation markers and invisible Unicode, and explains how to remove each one safely. Informational, read-only; it never defeats statistical AI watermarks. Use when the user is about to deliver or publish a project and wants to know what reveals that AI tools helped write it.
 ---
 
 # audit-aitrace
